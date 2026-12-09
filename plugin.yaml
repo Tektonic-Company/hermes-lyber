@@ -1,0 +1,13 @@
+name: lyber
+kind: model-provider
+version: "1.0.0"
+description: Lyber-hosted uncensored and abliterated models through the OpenAI-compatible API.
+author: Mauricio Trujillo Ramirez (ConejoCapital)
+license: MIT
+homepage: https://www.lyber.ai/
+requires_hermes: ">=1.0.0"
+requires_env:
+  - LYBER_API_KEY
+provides_tools: []
+provides_hooks: []
+provides_middleware: []
