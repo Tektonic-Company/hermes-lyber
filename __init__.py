@@ -22,11 +22,13 @@ class LyberProfile(ProviderProfile):
         return {}, {"reasoning_effort": effort}
 
 
+FAST_MODEL = "deepseek-v4.1-flash-1214-fast-abliterated"
+
 MODELS = (
     "ling-3.2-flash-abliterated",
     "qwen4-35b-a3b-abliterated",
     "kimi-k31-pro-abliterated",
-    "deepseek-v4.1-flash-1017-abliterated",
+    "deepseek-v4.1-flash-1214-abliterated",
     "hy4-abliterated",
     "ling-3.1-flash-abliterated",
     "ergo-abliterated",
@@ -48,12 +50,14 @@ register_provider(LyberProfile(
         model: {
             "supports_tools": True,
             "supports_reasoning": True,
-            # Kimi's published limits are route-dependent; do not assume its native snapshot.
-            **({"context_window": 1_048_576} if model != "kimi-k31-pro-abliterated" else {}),
+            # Kimi's published limits depend on the active route.
+            **({"context_window": 1_040_000 if model in (FAST_MODEL, "cyberseek-1214") else 1_048_576}
+               if model != "kimi-k31-pro-abliterated" else {}),
             **({"supports_vision": True} if model in {
                 "qwen4-35b-a3b-abliterated", "ling-3.2-flash-abliterated",
+                "deepseek-v4.1-flash-1214-abliterated", "cyberseek-1214", FAST_MODEL,
             } else {}),
         }
-        for model in MODELS
+        for model in (*MODELS, "cyberseek-1214", FAST_MODEL)
     },
 ))

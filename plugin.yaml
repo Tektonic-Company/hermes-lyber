@@ -1,6 +1,6 @@
 name: lyber
 kind: model-provider
-version: "1.0.0"
+version: "1.0.1"
 description: Lyber-hosted uncensored and abliterated models through the OpenAI-compatible API.
 author: Mauricio Trujillo Ramirez (ConejoCapital)
 license: MIT

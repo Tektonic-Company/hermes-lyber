@@ -54,12 +54,16 @@ def test_missing_lyber_key_does_not_use_other_provider_key(profile, monkeypatch)
 
 
 def test_catalog_uses_authenticated_models_endpoint(profile):
-    payload = {"data": [{"id": "ling-3.2-flash-abliterated"}]}
+    standard = "deepseek-v4.1-flash-1214-abliterated"
+    fast = "deepseek-v4.1-flash-1214-fast-abliterated"
+    payload = {"data": [{"id": standard}, {"id": fast}]}
     with patch("hermes_cli.urllib_security.open_credentialed_url", return_value=io.BytesIO(
         json.dumps(payload).encode(),
     )) as request:
         models = profile.fetch_models(api_key="synthetic-lyber-key")
-    assert models == ["ling-3.2-flash-abliterated"]
+    assert models == [standard, fast]
+    assert standard in profile.fallback_models
+    assert fast not in profile.fallback_models
     req = request.call_args.args[0]
     assert req.full_url == "https://api.lyber.ai/v1/models"
     assert req.get_header("Authorization") == "Bearer synthetic-lyber-key"
@@ -78,7 +82,7 @@ def test_transport_preserves_tool_history_and_explicit_output_budget(profile):
     tool = {"type": "function", "function": {
         "name": "lookup", "parameters": {"type": "object", "properties": {}, "required": []},
     }}
-    for model in profile.fallback_models:
+    for model in (*profile.fallback_models, "deepseek-v4.1-flash-1214-fast-abliterated"):
         kwargs = ChatCompletionsTransport().build_kwargs(
             model=model, messages=messages, tools=[tool], provider_profile=profile,
             base_url=profile.base_url, max_tokens=32768,
@@ -107,6 +111,16 @@ def test_explicit_reasoning_and_capabilities_reach_hermes(profile):
     assert caps.supports_tools is True
     assert caps.supports_vision is True
     assert caps.context_window == 1_048_576
+    fast = "deepseek-v4.1-flash-1214-fast-abliterated"
+    for model, window in ((fast, 1_040_000), ("cyberseek-1214", 1_040_000),
+                          ("deepseek-v4.1-flash-1214-abliterated", 1_048_576)):
+        caps = get_model_capabilities("lyber", model, config={})
+        assert caps.context_window == window
+        assert caps.supports_vision and caps.supports_tools and caps.supports_reasoning
+    for effort in ("none", "low", "high", "xhigh", "max"):
+        assert profile.build_api_kwargs_extras(
+            model=fast, reasoning_config={"effort": effort},
+        ) == ({}, {"reasoning_effort": effort})
     for model in ("hy4-abliterated", "ergo-abliterated"):
         with pytest.raises(ValueError, match="always-on reasoning"):
             profile.build_api_kwargs_extras(model=model, reasoning_config={"enabled": False})
