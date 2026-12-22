@@ -47,7 +47,7 @@ are available as fallback choices if catalog discovery fails:
 - `ling-3.2-flash-abliterated`
 - `qwen4-35b-a3b-abliterated`
 - `kimi-k31-pro-abliterated`
-- `deepseek-v4.1-flash-1017-abliterated`
+- `deepseek-v4.1-flash-1214-abliterated`
 - `hy4-abliterated`
 - `ling-3.1-flash-abliterated`
 - `ergo-abliterated`
@@ -59,6 +59,12 @@ Hermes's `model_overrides.lyber.kimi-k31-pro-abliterated.context_window` from
 that route's advertised `context_length` before using large contexts.
 Other listed models declare their published 1,048,576-token shared context.
 This is a configured capacity, not a full-context quality qualification.
+
+When your authenticated catalog includes DeepSeek 1214 Fast, select
+`deepseek-v4.1-flash-1214-fast-abliterated`. Fast accepts text and images,
+supports tool calling, and has a 1,040,000-token context window and a
+262,144-token maximum output. Explicit reasoning efforts are `none`, `low`,
+`high`, `xhigh` and `max`.
 
 Model defaults are preserved when reasoning controls are omitted. Explicit
 reasoning controls use Lyber's `reasoning_effort`; the API validates the chosen
