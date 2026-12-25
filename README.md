@@ -32,7 +32,7 @@ hermes plugins install lyber
 Example after configuring the key:
 
 ```sh
-hermes chat --provider lyber --model ling-3.2-flash-abliterated -q "Explain this function."
+hermes chat --provider lyber --model qwen4-35b-a3b-abliterated -q "Explain this function."
 ```
 
 The provider ID is `lyber`; `lyber-ai` is an alias. The API base URL is
@@ -44,20 +44,18 @@ streaming, tool calling, model picker and auxiliary-client paths.
 Hermes requests the authenticated `/models` catalog. These public model IDs
 are available as fallback choices if catalog discovery fails:
 
-- `ling-3.2-flash-abliterated`
 - `qwen4-35b-a3b-abliterated`
 - `kimi-k31-pro-abliterated`
 - `deepseek-v4.1-flash-1214-abliterated`
-- `hy4-abliterated`
-- `ling-3.1-flash-abliterated`
-- `ergo-abliterated`
+- `cyberseek-1214`
 
 A fallback choice does not guarantee readiness or permission for your key.
 The authenticated catalog controls current readiness, supported parameters,
 limits and billing. Kimi's context limits depend on the active route; configure
 Hermes's `model_overrides.lyber.kimi-k31-pro-abliterated.context_window` from
 that route's advertised `context_length` before using large contexts.
-Other listed models declare their published 1,048,576-token shared context.
+Qwen4 and DeepSeek 1214 declare their published 1,048,576-token shared context;
+CyberSeek 1214 declares 1,040,000 tokens.
 This is a configured capacity, not a full-context quality qualification.
 
 When your authenticated catalog includes DeepSeek 1214 Fast, select
@@ -68,18 +66,25 @@ supports tool calling, and has a 1,040,000-token context window and a
 
 Model defaults are preserved when reasoning controls are omitted. Explicit
 reasoning controls use Lyber's `reasoning_effort`; the API validates the chosen
-model's supported values. HY4 and Ergo always reason at `high`; disabling
-reasoning for either produces a local error. The plugin imposes no output-token
+model's supported values. The plugin imposes no output-token
 cap. Hermes's own configured token budget and timeout still apply. Long requests
 can be charged after a client disconnects; choose suitable client limits.
 
-Auxiliary tasks use Ling 3.2 Flash by default and consume paid Lyber credit.
+Auxiliary tasks use Qwen4 35B A3B by default and consume paid Lyber credit.
 Hermes's configured auxiliary providers can override this default.
 
 See [model details](https://www.lyber.ai/docs/models/),
 [pricing](https://www.lyber.ai/pricing/),
 [API limits](https://www.lyber.ai/docs/api/limits/) and
 [privacy](https://www.lyber.ai/privacy/). Retention coverage varies by model.
+
+## Withdrawn models
+
+Lyber withdrew Ling 3.1 Flash, Ling 3.2 Flash, HY4 and Ergo; requests for them
+return `model_not_found`. Version 1.0.1 and earlier used Ling 3.2 Flash for
+auxiliary tasks. Update the plugin, or set another auxiliary model in Hermes. If
+a saved profile still selects one of these models, choose a current one with
+`hermes model`.
 
 ## Network and credential disclosure
 

@@ -39,8 +39,8 @@ def test_installed_provider_resolves_own_credentials_and_picker(profile):
     assert resolved["base_url"] == "https://api.lyber.ai/v1"
     assert resolved["api_mode"] == "chat_completions"
     assert any(p["id"] == "lyber" for p in list_available_providers())
-    assert parse_model_input("lyber:ling-3.2-flash-abliterated", "openrouter") == (
-        "lyber", "ling-3.2-flash-abliterated",
+    assert parse_model_input("lyber:qwen4-35b-a3b-abliterated", "openrouter") == (
+        "lyber", "qwen4-35b-a3b-abliterated",
     )
 
 
@@ -67,6 +67,13 @@ def test_catalog_uses_authenticated_models_endpoint(profile):
     req = request.call_args.args[0]
     assert req.full_url == "https://api.lyber.ai/v1/models"
     assert req.get_header("Authorization") == "Bearer synthetic-lyber-key"
+
+
+def test_withdrawn_models_are_not_offered_or_used_for_auxiliary_tasks(profile):
+    withdrawn = {"ling-3.1-flash-abliterated", "ling-3.2-flash-abliterated", "hy4-abliterated", "ergo-abliterated"}
+    assert not withdrawn & set(profile.fallback_models)
+    assert not withdrawn & set(profile.model_capabilities)
+    assert profile.default_aux_model in profile.fallback_models
 
 
 def test_transport_preserves_tool_history_and_explicit_output_budget(profile):
@@ -102,12 +109,12 @@ def test_explicit_reasoning_and_capabilities_reach_hermes(profile):
     from agent.transports.chat_completions import ChatCompletionsTransport
 
     kwargs = ChatCompletionsTransport().build_kwargs(
-        model="ling-3.2-flash-abliterated", messages=[{"role": "user", "content": "Hi"}],
+        model="qwen4-35b-a3b-abliterated", messages=[{"role": "user", "content": "Hi"}],
         tools=None, provider_profile=profile, base_url=profile.base_url,
         reasoning_config={"enabled": False},
     )
     assert kwargs["reasoning_effort"] == "none"
-    caps = get_model_capabilities("lyber", "ling-3.2-flash-abliterated", config={})
+    caps = get_model_capabilities("lyber", "qwen4-35b-a3b-abliterated", config={})
     assert caps.supports_tools is True
     assert caps.supports_vision is True
     assert caps.context_window == 1_048_576
