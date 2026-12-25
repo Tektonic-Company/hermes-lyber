@@ -13,7 +13,7 @@ class LyberProfile(ProviderProfile):
         effort = str(reasoning_config.get("effort") or "").strip().lower()
         if reasoning_config.get("enabled") is False or effort in {"none", "false", "disabled"}:
             effort = "none"
-        if model in {"hy4-abliterated", "ergo-abliterated"}:
+        if model in ALWAYS_REASONING:
             if effort == "none":
                 raise ValueError(f"{model} has always-on reasoning; choose another Lyber model to disable it.")
             effort = "high"
@@ -22,6 +22,7 @@ class LyberProfile(ProviderProfile):
         return {}, {"reasoning_effort": effort}
 
 
+ALWAYS_REASONING = {"hy4.1-flash-abliterated"}
 FAST_MODEL = "deepseek-v4.1-flash-1214-fast-abliterated"
 
 MODELS = (
@@ -29,6 +30,7 @@ MODELS = (
     "kimi-k31-pro-abliterated",
     "deepseek-v4.1-flash-1214-abliterated",
     "cyberseek-1214",
+    "hy4.1-flash-abliterated",
 )
 
 register_provider(LyberProfile(
@@ -53,6 +55,7 @@ register_provider(LyberProfile(
             **({"supports_vision": True} if model in {
                 "qwen4-35b-a3b-abliterated",
                 "deepseek-v4.1-flash-1214-abliterated", "cyberseek-1214", FAST_MODEL,
+                "hy4.1-flash-abliterated",
             } else {}),
         }
         for model in (*MODELS, FAST_MODEL)
