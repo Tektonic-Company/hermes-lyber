@@ -120,7 +120,8 @@ def test_explicit_reasoning_and_capabilities_reach_hermes(profile):
     assert caps.context_window == 1_048_576
     fast = "deepseek-v4.1-flash-1214-fast-abliterated"
     for model, window in ((fast, 1_040_000), ("cyberseek-1214", 1_040_000),
-                          ("deepseek-v4.1-flash-1214-abliterated", 1_048_576)):
+                          ("deepseek-v4.1-flash-1214-abliterated", 1_048_576),
+                          ("hy4.1-flash-abliterated", 1_048_576)):
         caps = get_model_capabilities("lyber", model, config={})
         assert caps.context_window == window
         assert caps.supports_vision and caps.supports_tools and caps.supports_reasoning
@@ -128,7 +129,7 @@ def test_explicit_reasoning_and_capabilities_reach_hermes(profile):
         assert profile.build_api_kwargs_extras(
             model=fast, reasoning_config={"effort": effort},
         ) == ({}, {"reasoning_effort": effort})
-    for model in ("hy4-abliterated", "ergo-abliterated"):
+    for model in ("hy4.1-flash-abliterated",):
         with pytest.raises(ValueError, match="always-on reasoning"):
             profile.build_api_kwargs_extras(model=model, reasoning_config={"enabled": False})
         assert profile.build_api_kwargs_extras(
